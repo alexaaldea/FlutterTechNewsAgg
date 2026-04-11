@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/news_source.dart';
 import '../services/news_source_service.dart';
+import '../services/user_service.dart';
 
 class SourceSelectionScreen extends StatefulWidget {
   const SourceSelectionScreen({super.key});
@@ -13,31 +14,61 @@ class SourceSelectionScreen extends StatefulWidget {
 class _SourceSelectionScreenState extends State<SourceSelectionScreen> {
   final List<NewsSource> sources = NewsSourceService.sources;
 
-  final Set<String> selectedSourceIds = {};
+  late Set<String> selectedSourceIds;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final currentUser = UserService.getCurrentUser();
+
+    // Load user's existing subscriptions
+    selectedSourceIds =
+        currentUser != null
+            ? currentUser.subscribedSourceIds.toSet()
+            : {};
+  }
+
+  void _toggleSelection(String sourceId, bool isSelected) {
+    setState(() {
+      if (isSelected) {
+        selectedSourceIds.add(sourceId);
+      } else {
+        selectedSourceIds.remove(sourceId);
+      }
+    });
+
+    // Update user in memory
+    final user = UserService.getCurrentUser();
+    if (user != null) {
+      user.subscribedSourceIds = selectedSourceIds.toList();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final user = UserService.getCurrentUser();
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Select News Sources'),
+        title: Text(
+          user != null
+              ? '${user.name} - Subscriptions'
+              : 'Select Sources',
+        ),
       ),
       body: ListView.builder(
         itemCount: sources.length,
         itemBuilder: (context, index) {
           final source = sources[index];
-          final isSelected = selectedSourceIds.contains(source.id);
+          final isSelected =
+              selectedSourceIds.contains(source.id);
 
           return CheckboxListTile(
             title: Text(source.name),
             value: isSelected,
             onChanged: (value) {
-              setState(() {
-                if (value == true) {
-                  selectedSourceIds.add(source.id);
-                } else {
-                  selectedSourceIds.remove(source.id);
-                }
-              });
+              _toggleSelection(source.id, value ?? false);
             },
           );
         },
