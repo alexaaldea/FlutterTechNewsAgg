@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'services/user_service.dart';
 import 'screens/welcome_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await UserService.init(); // 🔥 LOAD DATA FIRST
+
   runApp(const TechNewsApp());
 }
 
@@ -12,11 +17,7 @@ class TechNewsApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'TechNewsAgg',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: const WelcomeScreen(), // 👈 Start here
+      home: const WelcomeScreen(),
     );
   }
 }

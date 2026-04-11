@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/news_source.dart';
 import '../services/news_source_service.dart';
 import '../services/user_service.dart';
+import '../services/storage_service.dart';
+import '../services/user_service.dart';
 
 class SourceSelectionScreen extends StatefulWidget {
   const SourceSelectionScreen({super.key});
@@ -29,21 +31,23 @@ class _SourceSelectionScreenState extends State<SourceSelectionScreen> {
             : {};
   }
 
-  void _toggleSelection(String sourceId, bool isSelected) {
-    setState(() {
-      if (isSelected) {
-        selectedSourceIds.add(sourceId);
-      } else {
-        selectedSourceIds.remove(sourceId);
-      }
-    });
-
-    // Update user in memory
-    final user = UserService.getCurrentUser();
-    if (user != null) {
-      user.subscribedSourceIds = selectedSourceIds.toList();
+  void _toggleSelection(String sourceId, bool isSelected) async {
+  setState(() {
+    if (isSelected) {
+      selectedSourceIds.add(sourceId);
+    } else {
+      selectedSourceIds.remove(sourceId);
     }
+  });
+
+  final user = UserService.getCurrentUser();
+
+  if (user != null) {
+    user.subscribedSourceIds = selectedSourceIds.toList();
+
+    await UserService.updateUser(user); // 🔥 SAVE
   }
+}
 
   @override
   Widget build(BuildContext context) {

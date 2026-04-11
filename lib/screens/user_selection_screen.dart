@@ -23,17 +23,15 @@ class UserSelectionScreen extends StatelessWidget {
             title: Text(user.name),
             leading: const Icon(Icons.person),
             onTap: () {
-              // Set current user in memory
               UserService.setCurrentUser(user);
 
-              // Navigate to Home
               Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const HomeScreen(),
-                ),
-              );
-            },
+              context,
+              MaterialPageRoute(
+                builder: (context) => const HomeScreen(),
+              ),
+            );
+      },
           );
         },
       ),
