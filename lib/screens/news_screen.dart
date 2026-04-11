@@ -22,17 +22,24 @@ class _NewsScreenState extends State<NewsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('TechCrunch News'),
+        title: const Text('TechCrunch Feed'),
       ),
       body: FutureBuilder<RssFeed?>(
         future: _feed,
         builder: (context, snapshot) {
+          // ⏳ Loading
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
 
+          // ❌ Error
+          if (snapshot.hasError) {
+            return const Center(child: Text('Error loading feed'));
+          }
+
+          // ❌ No data
           if (!snapshot.hasData || snapshot.data == null) {
-            return const Center(child: Text('Failed to load feed'));
+            return const Center(child: Text('No data available'));
           }
 
           final items = snapshot.data!.items;
@@ -41,14 +48,29 @@ class _NewsScreenState extends State<NewsScreen> {
             return const Center(child: Text('No articles found'));
           }
 
+          // ✅ Feed list
           return ListView.builder(
             itemCount: items.length,
             itemBuilder: (context, index) {
               final item = items[index];
 
-              return ListTile(
-                title: Text(item.title ?? 'No title'),
-                subtitle: Text(item.pubDate?.toString() ?? ''),
+              final title = item.title ?? 'No title';
+              final date = item.pubDate?.toString() ?? 'No date';
+
+              return Card(
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                child: ListTile(
+                  title: Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: Text(date),
+                ),
               );
             },
           );
