@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/rss_service.dart';
 import '../services/user_service.dart';
 import '../services/news_source_service.dart';
@@ -23,17 +24,28 @@ class _NewsScreenState extends State<NewsScreen> {
     if (user == null || user.subscribedSourceIds.isEmpty) {
       _news = Future.value([]);
     } else {
-      // Build list of sources with url + name
       final sources = NewsSourceService.sources
-          .where((source) =>
-              user.subscribedSourceIds.contains(source.id))
-          .map((source) => {
-                'url': source.url,
-                'name': source.name,
+          .where((s) => user.subscribedSourceIds.contains(s.id))
+          .map((s) => {
+                'url': s.url,
+                'name': s.name,
               })
           .toList();
 
       _news = RssService.fetchMultipleFeeds(sources);
+    }
+  }
+
+  Future<void> _openUrl(String? url) async {
+    if (url == null) return;
+
+    final uri = Uri.parse(url);
+
+    if (!await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    )) {
+      throw 'Could not launch $url';
     }
   }
 
@@ -46,12 +58,10 @@ class _NewsScreenState extends State<NewsScreen> {
       body: FutureBuilder<List<NewsItem>>(
         future: _news,
         builder: (context, snapshot) {
-          // ⏳ Loading
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          // ❌ No data
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return const Center(
               child: Text('No news available. Select sources first.'),
@@ -60,7 +70,6 @@ class _NewsScreenState extends State<NewsScreen> {
 
           final items = snapshot.data!;
 
-          // ✅ Feed list
           return ListView.builder(
             itemCount: items.length,
             itemBuilder: (context, index) {
@@ -70,6 +79,7 @@ class _NewsScreenState extends State<NewsScreen> {
               final date =
                   newsItem.item.pubDate?.toString() ?? 'No date';
               final source = newsItem.sourceName;
+              final link = newsItem.item.link;
 
               return Card(
                 margin: const EdgeInsets.symmetric(
@@ -95,6 +105,9 @@ class _NewsScreenState extends State<NewsScreen> {
                       Text(date),
                     ],
                   ),
+
+                  // 👇 TAP TO OPEN ARTICLE
+                  onTap: () => _openUrl(link),
                 ),
               );
             },
