@@ -6,26 +6,20 @@ class UserService {
   static User? currentUser;
 
   static Future<void> init() async {
-    users = await StorageService.loadUsers();
+  users = await StorageService.loadUsers();
 
-    if (users.isEmpty) {
-      users = [
-        User(id: '1', name: 'Alice'),
-        User(id: '2', name: 'Bob'),
-      ];
+  // ❌ REMOVE hardcoded users completely
+  // ✔️ only create empty list if first run
 
-      await StorageService.saveUsers(users);
-    }
+  final currentId = await StorageService.getCurrentUserId();
 
-    final currentId = await StorageService.getCurrentUserId();
-
-    if (currentId != null) {
-      currentUser = users.firstWhere(
-        (u) => u.id == currentId,
-        orElse: () => users.first,
-      );
-    }
+  if (currentId != null && users.isNotEmpty) {
+    currentUser = users.firstWhere(
+      (u) => u.id == currentId,
+      orElse: () => users.first,
+    );
   }
+}
 
   static void setCurrentUser(User user) {
     currentUser = user;
@@ -45,4 +39,29 @@ class UserService {
   static User? getCurrentUser() {
     return currentUser;
   }
+
+  static Future<void> addUser(String name) async {
+  final newUser = User(
+    id: DateTime.now().millisecondsSinceEpoch.toString(),
+    name: name,
+  );
+
+  users.add(newUser);
+  await StorageService.saveUsers(users);
+}
+
+static Future<void> deleteUser(String id) async {
+  users.removeWhere((u) => u.id == id);
+
+  // if deleted user is current user → reset
+  if (currentUser?.id == id) {
+    currentUser = users.isNotEmpty ? users.first : null;
+
+    if (currentUser != null) {
+      await StorageService.saveCurrentUserId(currentUser!.id);
+    }
+  }
+
+  await StorageService.saveUsers(users);
+}
 }
