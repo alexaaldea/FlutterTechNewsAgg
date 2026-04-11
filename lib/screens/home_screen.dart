@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/user_service.dart';
 import 'source_selection_screen.dart';
+import 'news_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -36,6 +37,17 @@ class HomeScreen extends StatelessWidget {
         },
         child: const Text('Choose News Sources'),
       ),
+    ElevatedButton(
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const NewsScreen(),
+          ),
+      );
+    },
+      child: const Text('View Tech News'),
+  ),
     ],
   ),
 ),
