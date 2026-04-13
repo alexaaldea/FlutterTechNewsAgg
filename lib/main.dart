@@ -5,7 +5,7 @@ import 'screens/welcome_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await UserService.init(); // 🔥 LOAD DATA FIRST
+  await UserService.init();
 
   runApp(const TechNewsApp());
 }

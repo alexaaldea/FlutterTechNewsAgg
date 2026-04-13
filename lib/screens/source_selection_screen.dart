@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import '../models/news_source.dart';
 import '../services/news_source_service.dart';
 import '../services/user_service.dart';
-import '../services/storage_service.dart';
-import '../services/user_service.dart';
+import '../services/rss_service.dart'; 
 
 class SourceSelectionScreen extends StatefulWidget {
   const SourceSelectionScreen({super.key});
 
   @override
-  State<SourceSelectionScreen> createState() => _SourceSelectionScreenState();
+  State<SourceSelectionScreen> createState() =>
+      _SourceSelectionScreenState();
 }
 
-class _SourceSelectionScreenState extends State<SourceSelectionScreen> {
+class _SourceSelectionScreenState
+    extends State<SourceSelectionScreen> {
   late Set<String> selectedSourceIds;
   List<NewsSource> allSources = [];
 
@@ -22,7 +23,8 @@ class _SourceSelectionScreenState extends State<SourceSelectionScreen> {
 
     final user = UserService.getCurrentUser();
 
-    selectedSourceIds = user != null ? user.subscribedSourceIds.toSet() : {};
+    selectedSourceIds =
+        user != null ? user.subscribedSourceIds.toSet() : {};
 
     _loadSources();
   }
@@ -30,7 +32,26 @@ class _SourceSelectionScreenState extends State<SourceSelectionScreen> {
   void _loadSources() {
     final user = UserService.getCurrentUser();
 
-    allSources = [...NewsSourceService.defaultSources, ...?user?.customSources];
+    allSources = [
+      ...NewsSourceService.defaultSources,
+      ...(user?.customSources ?? []),
+    ];
+  }
+
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Invalid RSS Feed"),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("OK"),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showAddSourceDialog() {
@@ -46,11 +67,15 @@ class _SourceSelectionScreenState extends State<SourceSelectionScreen> {
           children: [
             TextField(
               controller: nameController,
-              decoration: const InputDecoration(hintText: "Name"),
+              decoration: const InputDecoration(
+                hintText: "Name",
+              ),
             ),
             TextField(
               controller: urlController,
-              decoration: const InputDecoration(hintText: "RSS URL"),
+              decoration: const InputDecoration(
+                hintText: "RSS URL",
+              ),
             ),
           ],
         ),
@@ -64,7 +89,18 @@ class _SourceSelectionScreenState extends State<SourceSelectionScreen> {
               final name = nameController.text.trim();
               final url = urlController.text.trim();
 
-              if (name.isEmpty || url.isEmpty) return;
+              if (name.isEmpty || url.isEmpty) {
+                _showErrorDialog("Please fill in all fields.");
+                return;
+              }
+
+              final isValid = await RssService.isValidFeed(url);
+
+              if (!isValid) {
+                _showErrorDialog(
+                    "The link is not a valid RSS feed.");
+                return;
+              }
 
               final user = UserService.getCurrentUser();
 
@@ -75,8 +111,8 @@ class _SourceSelectionScreenState extends State<SourceSelectionScreen> {
                   url: url,
                 );
 
-                user.customSources.add(newSource); // 🔥 USER ONLY
-                user.subscribedSourceIds.add(newSource.id); // auto-select
+                user.customSources.add(newSource);
+                user.subscribedSourceIds.add(newSource.id);
 
                 await UserService.updateUser(user);
 
@@ -119,14 +155,17 @@ class _SourceSelectionScreenState extends State<SourceSelectionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          user != null ? '${user.name} - Subscriptions' : 'Select Sources',
+          user != null
+              ? '${user.name} - Subscriptions'
+              : 'Select Sources',
         ),
       ),
       body: ListView.builder(
         itemCount: allSources.length,
         itemBuilder: (context, index) {
           final source = allSources[index];
-          final isSelected = selectedSourceIds.contains(source.id);
+          final isSelected =
+              selectedSourceIds.contains(source.id);
 
           return CheckboxListTile(
             title: Text(source.name),
@@ -138,9 +177,10 @@ class _SourceSelectionScreenState extends State<SourceSelectionScreen> {
         },
       ),
       floatingActionButton: FloatingActionButton(
-    onPressed: _showAddSourceDialog,
-    child: const Icon(Icons.add),
-  ),
+        onPressed: _showAddSourceDialog,
+        tooltip: 'Add RSS Source',
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }
