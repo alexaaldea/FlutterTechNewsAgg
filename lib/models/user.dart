@@ -9,7 +9,7 @@ class User {
     List<String>? subscribedSourceIds,
   }) : subscribedSourceIds = subscribedSourceIds ?? [];
 
-  // 🔥 Convert to JSON
+  // Convert to JSON
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -18,7 +18,7 @@ class User {
     };
   }
 
-  // 🔥 From JSON
+  // From JSON
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       id: json['id'],
