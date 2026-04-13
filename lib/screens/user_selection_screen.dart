@@ -7,10 +7,12 @@ class UserSelectionScreen extends StatefulWidget {
   const UserSelectionScreen({super.key});
 
   @override
-  State<UserSelectionScreen> createState() => _UserSelectionScreenState();
+  State<UserSelectionScreen> createState() =>
+      _UserSelectionScreenState();
 }
 
-class _UserSelectionScreenState extends State<UserSelectionScreen> {
+class _UserSelectionScreenState
+    extends State<UserSelectionScreen> {
   List<User> users = [];
 
   @override
@@ -71,35 +73,38 @@ class _UserSelectionScreenState extends State<UserSelectionScreen> {
         itemBuilder: (context, index) {
           final user = users[index];
 
-          return ListTile(
-            title: Text(user.name),
-            leading: const Icon(Icons.person),
+          return Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: Colors.blueAccent,
+                child: Text(user.name[0].toUpperCase()),
+              ),
+              title: Text(user.name),
 
-            // ❌ Delete user
-            trailing: IconButton(
-              icon: const Icon(Icons.delete, color: Colors.red),
-              onPressed: () async {
-                await UserService.deleteUser(user.id);
-                _refresh();
+              trailing: IconButton(
+                icon: const Icon(Icons.delete,
+                    color: Colors.redAccent),
+                onPressed: () async {
+                  await UserService.deleteUser(user.id);
+                  _refresh();
+                },
+              ),
+
+              onTap: () {
+                UserService.setCurrentUser(user);
+
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const HomeScreen(),
+                  ),
+                );
               },
             ),
-
-            // 👤 Select user
-            onTap: () {
-              UserService.setCurrentUser(user);
-
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const HomeScreen(),
-                ),
-              );
-            },
           );
         },
       ),
 
-      // ➕ ADD USER BUTTON
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddUserDialog,
         child: const Icon(Icons.add),

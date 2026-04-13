@@ -7,47 +7,58 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF0F1115), Color(0xFF1A1F2B)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
         child: Center(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                const Icon(
+                  Icons.rss_feed,
+                  size: 80,
+                  color: Colors.blueAccent,
+                ),
+
+                const SizedBox(height: 20),
+
                 const Text(
                   'TechNewsAgg',
                   style: TextStyle(
-                    fontSize: 32,
+                    fontSize: 34,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 20),
+
+                const SizedBox(height: 10),
+
                 const Text(
-                  'Your personalized tech news feed',
+                  'All your tech news in one place',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16),
+                  style: TextStyle(color: Colors.grey),
                 ),
+
                 const SizedBox(height: 40),
-                ElevatedButton(
+
+                ElevatedButton.icon(
+                  icon: const Icon(Icons.arrow_forward),
+                  label: const Text("Get Started"),
                   onPressed: () {
-                    // Step 4: Navigation
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const UserSelectionScreen(),
+                        builder: (context) =>
+                            const UserSelectionScreen(),
                       ),
                     );
                   },
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 40,
-                      vertical: 15,
-                    ),
-                  ),
-                  child: const Text(
-                    'Get Started',
-                    style: TextStyle(fontSize: 18),
-                  ),
                 ),
               ],
             ),
