@@ -1,7 +1,7 @@
 import '../models/news_source.dart';
 
 class NewsSourceService {
-  static final List<NewsSource> sources = [
+  static final List<NewsSource> defaultSources = [
     NewsSource(
       id: '1',
       name: 'TechCrunch',
@@ -21,6 +21,26 @@ class NewsSourceService {
       id: '4',
       name: 'Ars Technica',
       url: 'http://feeds.arstechnica.com/arstechnica/index',
+    ),
+    NewsSource(
+      id: '5',
+      name: 'Engadget',
+      url: 'https://www.engadget.com/rss.xml',
+    ),
+    NewsSource(
+      id: '6',
+      name: 'MIT Technology Review',
+      url: 'https://www.technologyreview.com/feed/',
+    ),
+    NewsSource(
+      id: '7',
+      name: 'Hacker News',
+      url: 'https://hnrss.org/frontpage',
+    ),
+    NewsSource(
+      id: '8',
+      name: 'ZDNet',
+      url: 'https://www.zdnet.com/news/rss.xml',
     ),
   ];
 }

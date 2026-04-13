@@ -8,8 +8,6 @@ class UserService {
   static Future<void> init() async {
   users = await StorageService.loadUsers();
 
-  // ❌ REMOVE hardcoded users completely
-  // ✔️ only create empty list if first run
 
   final currentId = await StorageService.getCurrentUserId();
 
@@ -35,7 +33,6 @@ class UserService {
     }
   }
 
-  // ✅ ADD THIS (fix for your crash)
   static User? getCurrentUser() {
     return currentUser;
   }

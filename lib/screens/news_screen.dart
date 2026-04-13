@@ -17,22 +17,22 @@ class _NewsScreenState extends State<NewsScreen> {
 
   @override
   void initState() {
-    super.initState();
-
     final user = UserService.getCurrentUser();
 
     if (user == null || user.subscribedSourceIds.isEmpty) {
       _news = Future.value([]);
     } else {
-      final sources = NewsSourceService.sources
+      final allSources = [
+        ...NewsSourceService.defaultSources,
+        ...user.customSources,
+      ];
+
+      final selectedSources = allSources
           .where((s) => user.subscribedSourceIds.contains(s.id))
-          .map((s) => {
-                'url': s.url,
-                'name': s.name,
-              })
+          .map((s) => {'url': s.url, 'name': s.name})
           .toList();
 
-      _news = RssService.fetchMultipleFeeds(sources);
+      _news = RssService.fetchMultipleFeeds(selectedSources);
     }
   }
 
@@ -41,10 +41,7 @@ class _NewsScreenState extends State<NewsScreen> {
 
     final uri = Uri.parse(url);
 
-    if (!await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    )) {
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       throw 'Could not launch $url';
     }
   }
@@ -52,9 +49,7 @@ class _NewsScreenState extends State<NewsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Your News Feed'),
-      ),
+      appBar: AppBar(title: const Text('Your News Feed')),
       body: FutureBuilder<List<NewsItem>>(
         future: _news,
         builder: (context, snapshot) {
@@ -76,31 +71,23 @@ class _NewsScreenState extends State<NewsScreen> {
               final newsItem = items[index];
 
               final title = newsItem.item.title ?? 'No title';
-              final date =
-                  newsItem.item.pubDate?.toString() ?? 'No date';
+              final date = newsItem.item.pubDate?.toString() ?? 'No date';
               final source = newsItem.sourceName;
               final link = newsItem.item.link;
 
               return Card(
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
+                margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 child: ListTile(
                   title: Text(
                     title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         source,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Text(date),
                     ],
